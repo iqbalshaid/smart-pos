@@ -67,6 +67,7 @@ export default function App() {
   if (ready('customers')) live.customers = sel.customers.items.length
   if (ready('services')) live.services = sel.services.items.length
   if (ready('expenses')) live.expenses = sel.expenses.items.length
+  if (ready('collegeForms')) live.collegeForms = sel.collegeForms.items.length
   const liveKey = JSON.stringify(live)
   const counts = { ...saved, ...live }
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function App() {
     ['/', 'dashboard', 'Dashboard'],
     ['/pos', 'receipt', 'New Bill (POS)'],
     ['/history', 'history', 'Bill History', counts.bills],
-    ['/college-forms', 'clipboard', 'College Form Records'],
+    ['/college-forms', 'clipboard', 'College Form Records', counts.collegeForms],
     ['/pending-work', 'hourglass', 'Pending Work', counts.pendingWork],
     ['/pending-docs', 'file', 'Pending Documents', counts.pendingDocs],
     ['/dues', 'wallet', 'Pending Dues', counts.dues],
