@@ -3,7 +3,7 @@ export const money = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { max
 export const calcBill = (items, discount, gst) => {
   const subtotal = items.reduce((a, i) => a + i.qty * i.rate, 0)
   const cost = items.reduce((a, i) => a + i.qty * i.portalFee, 0)
-  const discountAmt = (subtotal * (Number(discount) || 0)) / 100
+  const discountAmt = Math.min(subtotal, Math.max(0, Number(discount) || 0))
   const taxable = subtotal - discountAmt
   const gstAmt = (taxable * (Number(gst) || 0)) / 100
   const total = Math.round((taxable + gstAmt) * 100) / 100
@@ -39,7 +39,7 @@ const legacyPrintBill = (bill, profile, size = 'A4') => {
   <div>Customer: <b>${esc(bill.customerName || 'Walk-in Customer')}</b> ${bill.mobile ? '(' + esc(bill.mobile) + ')' : ''}</div>
   <table><tr><th>#</th><th>Service</th><th>Qty</th><th>Rate</th><th class="r">Amount</th></tr>${rows}</table><hr>
   <div class="r">Subtotal: ${bill.subtotal.toFixed(2)}</div>
-  ${bill.discountAmt ? `<div class="r">Discount (${bill.discount}%): -${bill.discountAmt.toFixed(2)}</div>` : ''}
+  ${bill.discountAmt ? `<div class="r">Discount: -${bill.discountAmt.toFixed(2)}</div>` : ''}
   ${bill.gstAmt ? `<div class="r">GST (${bill.gst}%): ${bill.gstAmt.toFixed(2)}</div>` : ''}
   <div class="r t">GRAND TOTAL: ₹${bill.total.toFixed(2)}</div>
   <div class="r">Paid: ₹${bill.paid.toFixed(2)} ${bill.total - bill.paid > 0 ? `| <b>Due: ₹${(bill.total - bill.paid).toFixed(2)}</b>` : ''}</div>

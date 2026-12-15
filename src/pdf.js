@@ -58,7 +58,7 @@ export function billPdf(bill, profile, size = 'A4') {
     y += bold ? 7 : 5
   }
   line('Subtotal', rs(bill.subtotal))
-  if (bill.discountAmt) line(`Discount (${bill.discount}%)`, '- ' + rs(bill.discountAmt))
+  if (bill.discountAmt) line('Discount', '- ' + rs(bill.discountAmt))
   if (bill.gstAmt) line(`GST (${bill.gst}%)`, rs(bill.gstAmt))
   doc.setTextColor(14, 112, 186)
   line('GRAND TOTAL', rs(bill.total), true)

@@ -186,7 +186,7 @@ export default function POS() {
           <div className="card">
             <h3><span><Icon name="calculator" />Bill Options</span></h3>
             <div className="form3">
-              <label>Discount (%)<input type="number" min="0" value={opt.discount} onChange={(e) => setOpt({ ...opt, discount: e.target.value })} /></label>
+              <label>Discount Amount (₹)<input type="number" min="0" value={opt.discount} onChange={(e) => setOpt({ ...opt, discount: e.target.value })} /></label>
               <label>GST (%)<select value={opt.gst} onChange={(e) => setOpt({ ...opt, gst: e.target.value })}>{[0, 5, 12, 18].map((g) => <option key={g} value={g}>{g}%{g === 0 ? ' (Exempt)' : ''}</option>)}</select></label>
               <label>Payment Mode<select value={opt.mode} onChange={(e) => setOpt({ ...opt, mode: e.target.value })}><option>Cash</option><option>UPI</option><option>Card</option></select></label>
             </div>
