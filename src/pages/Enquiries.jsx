@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api, today } from '../store'
 import { useResource, useSave } from '../hooks'
+import { toast } from '../toast'
 import SyncBanner from '../components/SyncBanner.jsx'
 import Modal from '../components/Modal.jsx'
 import Icon from '../components/Icon.jsx'
@@ -13,9 +14,15 @@ export default function Enquiries() {
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const setMobile = (e) => {
+    const mobile = e.target.value.replace(/\D/g, '')
+    setForm({ ...form, mobile })
+    if (mobile.length === 10 && sheet.items.some((enquiry) => enquiry.mobile === mobile && enquiry.id !== form.id)) toast.error('This customer already has an enquiry.')
+  }
 
   const submit = async (e) => {
     e.preventDefault()
+    if (sheet.items.some((enquiry) => enquiry.mobile === form.mobile && enquiry.id !== form.id)) return toast.error('This customer already has an enquiry.')
     setBusy(true)
     const ok = await save(form.id ? api.enquiries.update(form) : api.enquiries.create({ ...form, date: today(), done: false }), form.id ? 'Enquiry updated' : 'Enquiry added')
     setBusy(false)
@@ -50,7 +57,7 @@ export default function Enquiries() {
           <form onSubmit={submit}>
             <div className="form2">
               <label>Name<input required autoFocus value={form.name} onChange={set('name')} /></label>
-              <label>Mobile<input maxLength={10} value={form.mobile} onChange={set('mobile')} /></label>
+              <label>Mobile<input required inputMode="numeric" minLength={10} maxLength={10} value={form.mobile} onChange={setMobile} /></label>
             </div>
             <label>Service wanted<input required value={form.service} onChange={set('service')} /></label>
             <label>Note<input value={form.note} onChange={set('note')} /></label>

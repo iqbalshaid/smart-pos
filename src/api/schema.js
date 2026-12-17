@@ -18,7 +18,7 @@ export const SCHEMA = {
   },
   enquiries: { cols: ['id', 'date', 'name', 'mobile', 'service', 'note', 'done'], bool: ['done'], newestFirst: true },
   expenses: { cols: ['id', 'date', 'category', 'amount', 'note', 'item'], num: ['amount'], newestFirst: true },
-  collegeForms: { cols: ['id', 'name', 'fatherName', 'motherName', 'userId', 'password', 'class10Board', 'class10Percentage', 'class10School', 'class12Board', 'class12Percentage', 'class12School', 'createdAt'], num: ['class10Percentage', 'class12Percentage'], newestFirst: true },
+  collegeForms: { cols: ['id', 'name', 'fatherName', 'motherName', 'userId', 'password', 'class10Board', 'class10Percentage', 'class10School', 'class12Board', 'class12Percentage', 'class12School', 'createdAt', 'mobile'], num: ['class10Percentage', 'class12Percentage'], newestFirst: true },
   // New fields stay at the end so existing Google Sheet profile rows keep their values.
   profile: { cols: ['id', 'name', 'address', 'phone', 'vle', 'cscId', 'gstin', 'footer', 'email', 'sevaSetuId', 'logoUrl', 'paymentNote1', 'paymentNote2', 'signatory', 'logoData', 'paymentNotes', 'signatureData', 'invoiceFields', 'upiId', 'upiName'], json: ['paymentNotes', 'invoiceFields'] },
 }
@@ -36,7 +36,7 @@ export const PAGE_SHEETS = {
   customers: ['customers'],
   services: ['services'],
   expenses: ['expenses'],
-  'college-forms': ['collegeForms'],
+  'college-forms': ['collegeForms', 'enquiries'],
   reports: ['bills', 'expenses'], // read-only
   profile: ['profile'],
 }

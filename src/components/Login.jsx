@@ -13,7 +13,7 @@ export default function Login({ demoOnly = false, onSuccess }) {
   const submit = async (e) => {
     e.preventDefault(); setError(''); setBusy(true)
     if (demoOnly) {
-      if (username === 'admin' && password === 'Admin@123') onSuccess('admin')
+      if (username === 'admin' && password === 'Admin123') onSuccess('admin')
       else setError('Invalid username or password.')
       setBusy(false); return
     }
