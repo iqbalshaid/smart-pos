@@ -1,3 +1,4 @@
+import { track } from '../loading'
 import { SCHEMA } from './schema'
 import { DEMO_DATA } from './demoData'
 
@@ -53,7 +54,7 @@ async function postOnce(body) {
 
 // A short Apps Script lock can occur when two staff members save at once.
 // Retry only before surfacing it; other errors should be shown immediately.
-async function post(body) {
+async function postWithRetry(body) {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await postOnce(body)
@@ -64,6 +65,9 @@ async function post(body) {
     }
   }
 }
+
+// every request goes through track(): the page loader stays up until it has succeeded or failed
+const post = (body) => track(postWithRetry(body))
 
 const call = (res, action, extra = {}) => post({ resource: res, action, cols: SCHEMA[res].cols, ...extra })
 
