@@ -17,6 +17,7 @@ const blank = () => ({ customerName: '', mobile: '', service: '', dueDate: today
 // Used by Work Manager, Pending Work and Pending Documents. All three talk to the works sheet only.
 export default function Works({ mode, title }) {
   const sheet = useResource('works')
+  const bills = useResource('bills')
   const save = useSave()
   const services = useSelector((s) => s.services.items) // cached copy, only for the service suggestions
   const [form, setForm] = useState(null)
@@ -29,6 +30,17 @@ export default function Works({ mode, title }) {
     mode === 'pending' ? ['Pending', 'In Process'].includes(w.status) && !w.docsPending
     : mode === 'docs' ? w.docsPending && w.status !== 'Delivered'
     : true)
+
+  // The bill of a work shows the same status as the work: finishing a work in Pending Work must not leave the bill 'Pending' in Bill History.
+  const billStatusOf = (status) => (status === 'Completed' || status === 'Delivered' ? 'Completed' : status === 'In Process' ? 'In Progress' : 'Pending')
+  const syncBill = async (w, status) => {
+    const bill = w.billId && bills.items.find((b) => b.id === w.billId)
+    const next = billStatusOf(status)
+    if (bill && bill.status !== 'Reject' && (bill.status || 'Pending') !== next) await save(api.bills.update({ ...bill, status: next }))
+  }
+  const changeStatus = async (w, status) => {
+    if (await save(api.works.update({ ...w, status }), `Status changed to ${status}`)) await syncBill(w, status)
+  }
 
   const del = async (w) => {
     if (!confirm('Delete this work order?')) return
@@ -53,7 +65,10 @@ export default function Works({ mode, title }) {
       const docs = await storeFiles(newFiles.map((f) => f.file))
       const row = { ...form, files: [...form.files, ...docs] }
       const ok = await save(form.id ? api.works.update(row) : api.works.create({ ...row, id: nanoid(), createdAt: today() }), form.id ? 'Work order updated' : 'Work order saved')
-      if (ok) setForm(null)
+      if (ok) {
+        if (form.id) await syncBill(row, row.status)
+        setForm(null)
+      }
     } catch (err) {
       toast.error(err.message)
     }
@@ -70,9 +85,9 @@ export default function Works({ mode, title }) {
     <>
       <div className="head">
         <h1 className="title">{title}</h1>
-        <span className="actions"><button className="btn" onClick={exportExcel}><Icon name="download" />Export Excel</button><button className="btn primary" onClick={() => setForm(blank())}>+ New Work Order</button></span>
+        {mode !== 'pending' && <span className="actions"><button className="btn" onClick={exportExcel}><Icon name="download" />Export Excel</button><button className="btn primary" onClick={() => setForm(blank())}>+ New Work Order</button></span>}
       </div>
-      <SyncBanner sheets={sheet} />
+      <SyncBanner sheets={[sheet, bills]} />
       <div className="card">
         <table>
           <thead><tr><th>Actions</th><th>Customer</th><th>Service</th><th>Due</th><th>Docs Pending</th><th>Uploads</th><th>Status</th></tr></thead>
@@ -89,7 +104,7 @@ export default function Works({ mode, title }) {
                 <td>{w.docsPending ? <><small>{w.docsPending}</small><br /><button className="btn sm" onClick={() => save(api.works.update({ ...w, docsPending: '' }), 'Documents marked as received')}><Icon name="check" />Received</button></> : <span className="muted">—</span>}</td>
                 <td><button className="btn sm" onClick={() => setDocsFor(w.id)}><Icon name="paperclip" />{w.files.length ? `${w.files.length} file(s)` : 'Upload'}</button></td>
                 <td>
-                  <select className={'pill ' + w.status.replace(' ', '')} value={w.status} onChange={(e) => save(api.works.update({ ...w, status: e.target.value }), `Status changed to ${e.target.value}`)}>
+                  <select className={'pill ' + w.status.replace(' ', '')} value={w.status} onChange={(e) => changeStatus(w, e.target.value)}>
                     {statuses.map((s) => <option key={s}>{s}</option>)}
                   </select>
                 </td>
