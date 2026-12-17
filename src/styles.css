@@ -145,8 +145,11 @@ th:last-child{white-space:nowrap}
 /* grid children must be allowed to shrink, otherwise a wide table stretches the whole page */
 .grid2>*,.cards3>*,.stats>*{min-width:0}
 table.mini{min-width:0}
-td,th{overflow-wrap:anywhere}
+/* A word is never cut in the middle ("Ope/n"). A table that is wider than the screen scrolls sideways inside its card instead of squeezing its columns. */
+td,th{overflow-wrap:break-word}
+th,.pill,.badge{white-space:nowrap}
 td.actions,th:first-child{overflow-wrap:normal}
+.card{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 .sync{font-size:12px;margin:-8px 0 12px}.sync-err{color:#d9700b}
 
